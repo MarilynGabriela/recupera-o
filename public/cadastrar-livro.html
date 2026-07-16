@@ -114,10 +114,16 @@
                                 <br>
                                 <input name="precoVenda" id="precoVenda" maxlength="20" type="Text"></input>
                             </label>
+                            <label>
+                                Quantidade de Estoque:
+                                <br>
+                                <input name="qtdeEstoque" id="qtdeEstoque" type="number"></input>
+                            </label>
 
 
                             <button>Cadastrar</button>
                         </form>
+                        <div id="div_msg"></div>
                     </div>
 
                 </div>
@@ -141,12 +147,49 @@
     }
 
     function cadastrar() {
+        /*Validação Preco Compra e Venda*/
+        let precoCompra = Number(form_postagem.precoCompra.value);
+        let precoVenda = Number(form_postagem.precoVenda.value);
+
+        let genero = fkGenero_lista.options[fkGenero_lista.selectedIndex].text.toLowerCase();
+
+        if (precoCompra > precoVenda) {
+            div_msg.innerHTML = `O preço de Venda não pode ser menor que o de Compra!`
+            return;
+        }
+
+
+        if (precoCompra >= 100 && (genero == "horror" || genero == "romance")) {
+            precoVendaNovo = precoCompra * 1.225;
+            div_msg.innerHTML = `O preço de venda deve ser 22,5% acima do preco de compra no caso ${precoVendaNovo.toFixed(2)}`;
+            form_postagem.precoVenda.value = precoVendaNovo.toFixed(2);
+
+
+        } else if (precoCompra <= 50 && (genero == "poesia" || genero == "horror")) {
+            precoVendaNovo = precoCompra * 1.25;
+            div_msg.innerHTML = `O preço de venda deve ser 25% acima do preco de compra no caso ${precoVendaNovo.toFixed(2)}`;
+            form_postagem.precoVenda.value = precoVendaNovo.toFixed(2);
+
+
+
+        } else if (precoCompra > 50 && precoCompra < 100 && genero == "fantasia") {
+            precoVendaNovo = precoCompra * 1.275;
+            div_msg.innerHTML = `O preço de venda deve ser 27,5% acima do preco de compra no caso ${precoVendaNovo.toFixed(2)}`;
+            form_postagem.precoVenda.value = precoVendaNovo.toFixed(2);
+
+        }
+
+        /**/
+        let qtdeEstoque = Number(form_postagem.qtdeEstoque.value);
+
+
         var corpo = {
             titulo: form_postagem.titulo.value,
             fkGenero: form_postagem.fkGenero_lista.value,
             fkAutor: form_postagem.fkAutor_lista.value,
             precoCompra: form_postagem.precoCompra.value,
-            precoVenda: form_postagem.precoVenda.value
+            precoVenda: form_postagem.precoVenda.value,
+            qtdeEstoque: form_postagem.qtdeEstoque.value
         }
 
         fetch(`/livros/cadastrar`, {
@@ -175,8 +218,8 @@
         });
 
         return false;
-
     }
+
 
 
     function listarParaDropbown() {
@@ -260,6 +303,6 @@
     }
 
 
-    
+
 
 </script>

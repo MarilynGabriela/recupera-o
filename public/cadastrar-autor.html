@@ -96,6 +96,9 @@
                             <button>Cadastrar</button>
                         </form>
                     </div>
+                    <div id="div_alertaCaracteres">
+
+                    </div>
 
                 </div>
             </div>
@@ -120,52 +123,61 @@
         var corpo = {
             nome: form_postagem.nome.value.trim()
         }
-        /*Validação de nome*/
 
-        // if (form_postagem.nome.value.length < 3) {
-        //     alert(`O nome do autor tem que ser maior que 3 letras ${form_postagem.nome.value.length(1)}!`)
-        // }
+        let caracteres = [
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            "!", "@", "#", "$", "%", "&", "*", "(", ")", "-",
+            "_", "+", "=", "/", "?", ".", ",", ";", ":"
+        ];
 
+        let nomeCorreto = true;
 
-        // for (let i = 0; i < form_postagem.nome.value.length; i++) {
-        //     if (form_postagem.nome.value.length(i) == "@") {
-        //         alert(`O nome nome do autor não pode ter caracteres numéricos ou especiais!`);
-        //         return;
-        //     }
-        // }
+        for (let i = 0; i < corpo.nome.length; i++) {
 
+            for (let ind = 0; ind < caracteres.length; ind++) {
 
+                if (corpo.nome[i] == caracteres[ind]) {
+                    div_alertaCaracteres.innerHTML = `O nome do autor não pode possuir números ou caracteres especiais`
+                    nomeCorreto = false;
 
+                }
+
+            }
+
+        }
 
         /*--------------*/
+        if (nomeCorreto) {
 
+            fetch(`/autores/cadastrar`, {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            }).then(function (resposta) {
 
-        fetch(`/autores/cadastrar`, {
-            method: "post",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(corpo)
-        }).then(function (resposta) {
+                console.log("resposta: ", resposta);
 
-            console.log("resposta: ", resposta);
+                if (resposta.ok) {
+                    window.alert("Post realizado com sucesso. Você será redirecionado ao Acervo.");
+                    window.location = "/";
+                    limparFormulario();
 
-            if (resposta.ok) {
-                window.alert("Post realizado com sucesso. Você será redirecionado ao Acervo.");
-                window.location = "/";
-                limparFormulario();
+                } else if (resposta.status == 404) {
+                    window.alert("Deu 404!");
+                } else {
+                    throw ("Houve um erro ao tentar realizar a postagem! Código da resposta: " + resposta.status);
+                }
+            }).catch(function (resposta) {
+                console.log(`#ERRO: ${resposta}`);
 
-            } else if (resposta.status == 404) {
-                window.alert("Deu 404!");
-            } else {
-                throw ("Houve um erro ao tentar realizar a postagem! Código da resposta: " + resposta.status);
-            }
-        }).catch(function (resposta) {
-            console.log(`#ERRO: ${resposta}`);
+            });
 
-        });
+            return false;
 
-        return false;
+        }
+
 
     }
 

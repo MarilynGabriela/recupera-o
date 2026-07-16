@@ -22,6 +22,7 @@ function cadastrar(req, res) {
     var fkAutor = req.body.fkAutor;
     var precoCompra = req.body.precoCompra;
     var precoVenda = req.body.precoVenda;
+    var qtdeEstoque = req.body.qtdeEstoque;/* */
 
     if (titulo == undefined) {
         res.status(400).send("O título está indefinido!");
@@ -33,39 +34,39 @@ function cadastrar(req, res) {
         res.status(400).send("O preço de venda está indefinido!");
     } else if (fkGenero == undefined) {
         res.status(400).send("O gênero está indefinido!");
+    } else if (qtdeEstoque == undefined) {/**/
+        res.status(400).send("A quantidade de Estoque esta indefinida!");
+
     } else {
 
 
-        if (precoCompra >= 100 && (fkGenero == "Horror" || fkGenero == "Romance")) {
-            alert(`Preço de venda deve ser 22,5% acima do preço de compra`);
-        } else if (precoCompra > 50 && (fkGenero == "Poesia" || fkGenero == "Horror")) {
-            alert(`Preço de venda deve ser 27% acima do preço de compra`);
-        } else if (precoCompra <= 50 && (fkGenero == "Poesia" || fkGenero == "Horror")) {
-            alert(`Preço de venda deve ser 25% acima do preço de compra`);
-        } else {
-            livrosModel.cadastrar(titulo, fkAutor, fkGenero, precoCompra, precoVenda)
-                .then(
-                    function (resultado) {
-                        res.json(resultado);
-                    }
-                )
-                .catch(
-                    function (erro) {
-                        console.log(erro);
-                        console.log("Houve um erro ao realizar o post: ", erro.sqlMessage);
-                        res.status(500).json(erro.sqlMessage);
-                    }
-                );
-        }
+
+        livrosModel.cadastrar(titulo, fkAutor, fkGenero, precoCompra, precoVenda, qtdeEstoque)/**/ 
+            .then(
+                function (resultado) {
+                    res.json(resultado);
+                }
+            )
+            .catch(
+                function (erro) {
+                    console.log(erro);
+                    console.log("Houve um erro ao realizar o post: ", erro.sqlMessage);
+                    res.status(500).json(erro.sqlMessage);
+                }
+            );
     }
 }
 
+
 function editar(req, res) {
+    var novoqtdeEstoque = req.body.qtdeEstoque;
     var novoPrecoCompra = req.body.precoCompra;
     var novoPrecoVenda = req.body.precoVenda;
+    var novoqtdeEstoque = req.body.qtdeEstoque;/**/
+
     var idLivro = req.params.idLivro;
 
-    livrosModel.editar(novoPrecoCompra, novoPrecoVenda, idLivro)
+    livrosModel.editar(novoPrecoCompra, novoPrecoVenda, novoqtdeEstoque, idLivro)/* */
         .then(
             function (resultado) {
                 res.json(resultado);
